@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Premium White T-Shirt - Premium Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">XeewO</a>
+  
+  <div class="search-container">
+    <input type="search" placeholder="Search products..." id="searchInput">
+    <button onclick="performSearch()">🔍</button>
+  </div>
+  
+  <ul class="navbar-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="about.html" class="nav-link">About</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+    <li>
+      <a href="addtocard.html" class="nav-link cart-link">
+        🛒 Cart 
+        <span class="cart-badge" id="navCartCount">0</span>
+      </a>
+    </li>
+  </ul>
+  
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<div style="height: 80px;"></div>
+
+<div class="product-detail">
+  <a href="index.html" class="back-btn">← Back to Shop</a>
+  
+  <div class="product-info">
+    <img src="image/2.jfif" alt="White T-Shirt">
+    
+    <div class="details">
+      <h1>Premium White T-Shirt</h1>
+      <p>Pure white 100% cotton T-shirt with soft fabric, regular fit, short sleeves, ribbed crew neck. Ideal for layering, casual outings, sports, or hot weather comfort.</p>
+      <h2>৳800</h2>
+      <label for="sizeSelect2">Size:</label>
+      <select id="sizeSelect2">
+        <option value="M">M</option>
+        <option value="L" selected>L</option>
+        <option value="XL">XL</option>
+      </select>
+      <br><br>
+      <button onclick="addToCart('prod2')" class="add-cart-btn">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>

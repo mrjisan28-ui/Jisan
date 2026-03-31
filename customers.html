@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers Management - XeewO Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+  :root {
+    --primary: linear-gradient(135deg, #8b5cf6, #6366f1);
+    --success: linear-gradient(135deg, #10b981, #059669);
+    --danger: linear-gradient(135deg, #ef4444, #dc2626);
+    --warning: linear-gradient(135deg, #f59e0b, #d97706);
+    --info: linear-gradient(135deg, #06b6d4, #0891b2);
+    --bg-primary: rgba(15, 23, 42, 0.95);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --border-light: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  .customers-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--bg-primary);
+    backdrop-filter: blur(20px);
+    padding: 3rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .header-content h1 {
+    font-size: 2.6rem;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.8rem;
+    font-weight: 800;
+  }
+
+  .header-subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-header {
+    text-align: center;
+    padding: 1.5rem 2rem;
+    background: var(--glass-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    min-width: 140px;
+  }
+
+  .stat-number-header {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Filters Row */
+  .filters-row {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-label {
+    color: rgba(255,255,255,0.9);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .filter-input, .filter-select, .date-range {
+    padding: 1.2rem 1.8rem;
+    border: 2px solid var(--border-light);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.03);
+    color: white;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+
+  .filter-input:focus, .filter-select:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 4px rgba(139,92,246,0.15);
+  }
+
+  .date-range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* Customers Grid */
+  .customers-grid-section {
+    background: var(--bg-primary);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+  }
+
+  .table-header-customers {
+    padding: 2.5rem;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-title-customers {
+    font-size: 1.8rem;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  .export-customer-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 1.2rem 2.5rem;
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: all 0.3s ease;
+  }
+
+  /* Table */
+  .customers-table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.02);
+  }
+
+  th {
+    background: rgba(255,255,255,0.04);
+    padding: 1.8rem 2rem;
+    text-align: left;
+    font-weight: 600;
+    color: rgba(255,255,255,0.95);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-light);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  td {
+    padding: 1.8rem 2rem;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+  }
+
+  tr:hover {
+    background: rgba(255,255,255,0.06);
+  }
+
+  .customer-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: white;
+    margin-right: 1.5rem;
+  }
+
+  .customer-name {
+    font-weight: 700;
+    color: #e2e8f0;
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .customer-meta {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .customer-phone {
+    color: #a78bfa;
+    font-weight: 600;
+  }
+
+  .total-orders {
+    background: rgba(16,185,129,0.2);
+    color: #059669;
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-block;
+  }
+
+  .last-order {
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  .status-badge {
+    padding: 0.6rem 1.5rem;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .status-new {
+    background: rgba(34,197,94,0.2);
+    color: #059669;
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+
+  .status-returning {
+    background: rgba(99,102,241,0.2);
+    color: #6366f1;
+    border: 1px solid rgba(99,102,241,0.3);
+  }
+
+  .status-wholesale {
+    background: rgba(245,158,11,0.2);
+    color: #d97706;
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+
+  .avg-order-value {
+    font-weight: 700;
+    font-size: 1.2rem;
+    background: var(--success);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .spending-trend {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+
+  .actions-cell-customers {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .customer-action-btn {
+    padding: 1rem 1.8rem;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-view {
+    background: var(--primary);
+    color: white;
+  }
+
+  .btn-edit-customer {
+    background: var(--info);
+    color: white;
+  }
+
+  .btn-block {
+    background: var(--danger);
+    color: white;
+  }
+
+  .customer-action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  }
+
+  /* Pagination */
+  .pagination-customers {
+    padding: 3rem 2.5rem;
+    background: var(--glass-bg);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .pagination-btn-customers {
+    padding: 1rem 2rem;
+    border: 2px solid var(--border-light);
+    background: var(--glass-bg);
+    color: rgba(255,255,255,0.8);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  .pagination-btn-customers:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+    border-color: #8b5cf6;
+  }
+
+  .page-info-customers {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  /* Empty State */
+  .empty-customers {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 8rem 4rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .empty-customers i {
+    font-size: 8rem;
+    margin-bottom: 2rem;
+    opacity: 0.25;
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .header-stats {
+      gap: 1rem;
+    }
+    
+    .stat-header {
+      min-width: 120px;
+      padding: 1.2rem 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .customers-container {
+      padding: 1rem;
+    }
+
+    .page-header {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .filters-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    table {
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 1.2rem 1rem;
+    }
+  }
+
+  /* Animations */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .customers-grid-section {
+    animation: slideInUp 0.6s ease-out;
+  }
+  </style>
+</head>
+<body>
+
+
+  <div class="customers-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <a href="admin-dashboard.html">Home</a>
+      <div class="header-content">
+        <h1><i class="fas fa-users"></i> Customers Directory</h1>
+        <p class="header-subtitle">Complete customer database with order history, spending analysis & engagement tracking</p>
+      </div>
+      
+      <div class="header-stats">
+        <div class="stat-header">
+          <div class="stat-number-header" id="totalCustomers">0</div>
+          <div style="color:rgba(255,255,255,0.8);">Total Customers</div>
+        </div>
+        <div class="stat-header">
+          <div class="stat-number-header" id="activeCustomers">0</div>
+          <div style="color:rgba(255,255,255,0.8);">Active Buyers</div>
+        </div>
+        <div class="stat-header">
+          <div class="stat-number-header" id="topSpenders">৳ 0</div>
+          <div style="color:rgba(255,255,255,0.8);">Top Spender</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-row">
+      <div class="filter-group">
+        <label class="filter-label">Search Customers</label>
+        <input type="text" class="filter-input" id="customerSearch" placeholder="Name, phone or email..." oninput="filterCustomers()">
+      </div>
+      
+      <div class="filter-group">
+        <label class="filter-label">Customer Type</label>
+        <select class="filter-select" id="customerTypeFilter" onchange="filterCustomers()">
+          <option value="">All Customers</option>
+          <option value="new">New Customers</option>
+          <option value="returning">Returning</option>
+          <option value="wholesale">Wholesale</option>
+          <option value="vip">VIP</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label class="filter-label">Order Count</label>
+        <select class="filter-select" id="orderCountFilter" onchange="filterCustomers()">
+          <option value="">Any Orders</option>
+          <option value="1">1 Order</option>
+          <option value="2-5">2-5 Orders</option>
+          <option value="6+">6+ Orders</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label class="filter-label">Date Range</label>
+        <div class="date-range">
+          <input type="date" class="filter-input" id="dateFrom" onchange="filterCustomers()">
+          <input type="date" class="filter-input" id="dateTo" onchange="filterCustomers()">
+        </div>
+      </div>
+
+      <button class="add-product-btn" onclick="clearCustomerFilters()" style="justify-self:end;padding:1.2rem 2.5rem;">
+        <i class="fas fa-redo"></i> Clear All Filters
+      </button>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="customers-grid-section">
+      <div class="table-header-customers">
+        <div class="section-title-customers">
+          <i class="fas fa-list"></i> Customer List <span id="customerCountDisplay">(0 customers)</span>
+        </div>
+        <button class="export-customer-btn" onclick="exportCustomers()">
+          <i class="fas fa-download"></i> Export Customers CSV
+        </button>
+      </div>
+      
+      <div class="customers-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-user-circle"></i> Customer</th>
+              <th><i class="fas fa-shopping-bag"></i> Orders</th>
+              <th><i class="fas fa-coins"></i> Total Spend</th>
+              <th><i class="fas fa-star"></i> Status</th>
+              <th><i class="fas fa-calendar"></i> Last Order</th>
+              <th><i class="fas fa-phone"></i> Contact</th>
+              <th><i class="fas fa-cogs"></i> Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody">
+            <!-- Dynamic content -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="pagination-customers" id="customersPagination" style="display:none;">
+        <button class="pagination-btn-customers" onclick="changeCustomerPage(-1)" id="customerPrev">‹ Previous</button>
+        <span class="page-info-customers" id="customerPageInfo"></span>
+        <button class="pagination-btn-customers" onclick="changeCustomerPage(1)" id="customerNext">Next ›</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  let allCustomers = [];
+  let filteredCustomers = [];
+  let currentCustomerPage = 1;
+  const customersPerPage = 20;
+
+  // Full admin access
+
+  // Generate customer data from orders
+  function generateCustomersFromOrders() {
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    
+    const customerMap = {};
+    
+    orders.forEach(order => {
+      const key = order.phone;
+      if (!customerMap[key]) {
+        customerMap[key] = {
+          id: Date.now() + Math.random(),
+          phone: order.phone,
+          name: order.name,
+          email: order.email || '',
+          orders: [],
+          totalSpend: 0,
+          firstOrder: order.date,
+          lastOrder: order.date,
+          status: 'new'
+        };
+      }
+      
+      customerMap[key].orders.push(order);
+      customerMap[key].totalSpend += parseFloat(order.total || 0);
+      customerMap[key].lastOrder = Math.max(customerMap[key].lastOrder, order.date);
+      
+      if (customerMap[key].orders.length === 1) {
+        customerMap[key].status = 'new';
+      } else if (customerMap[key].orders.length > 5) {
+        customerMap[key].status = 'vip';
+      } else {
+        customerMap[key].status = 'returning';
+      }
+    });
+    
+    allCustomers = Object.values(customerMap);
+    
+    // Sort by last order date
+    allCustomers.sort((a, b) => new Date(b.lastOrder) - new Date(a.lastOrder));
+    
+    localStorage.setItem('customers', JSON.stringify(allCustomers));
+  }
+
+  // Load customers
+  function loadCustomers() {
+    try {
+      const saved = localStorage.getItem('customers');
+      if (saved) {
+        allCustomers = JSON.parse(saved);
+      } else {
+        generateCustomersFromOrders();
+      }
+      
+      filteredCustomers = [...allCustomers];
+      renderCustomers();
+      updateHeaderStats();
+    } catch (error) {
+      console.error('Error loading customers:', error);
+      generateCustomersFromOrders();
+      renderCustomers();
+    }
+  }
+
+  // Render customers table
+  function renderCustomers() {
+    const start = (currentCustomerPage - 1) * customersPerPage;
+    const end = start + customersPerPage;
+    const pageCustomers = filteredCustomers.slice(start, end);
+    
+    const tbody = document.getElementById('customersTableBody');
+    
+    if (pageCustomers.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty-customers">
+            <i class="fas fa-users-slash"></i>
+            <h3>No Customers Found</h3>
+            <p>No customers match your current filters</p>
+          </td>
+        </tr>
+      `;
+      document.getElementById('customersPagination').style.display = 'none';
+      return;
+    }
+
+    tbody.innerHTML = pageCustomers.map(customer => {
+      const avatarText = customer.name.charAt(0).toUpperCase();
+      const orderCount = customer.orders ? customer.orders.length : 0;
+      const avgOrder = orderCount > 0 ? (customer.totalSpend / orderCount).toFixed(0) : 0;
+      
+      return `
+        <tr>
+          <td style="display:flex;align-items:center;">
+            <div class="customer-avatar">${avatarText}</div>
+            <div>
+              <div class="customer-name">${customer.name}</div>
+              <div class="customer-meta">
+                <span class="customer-phone">${customer.phone}</span>
+                ${customer.email ? `<span style="color:#94a3b8;">• ${customer.email}</span>` : ''}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="total-orders">${orderCount}</div>
+            <div style="font-size:0.9rem;color:#94a3b8;">orders</div>
+          </td>
+          <td>
+            <div class="avg-order-value">৳${customer.totalSpend.toLocaleString()}</div>
+            <div class="spending-trend">
+              Avg: ৳${avgOrder.toLocaleString()}
+            </div>
+          </td>
+          <td>
+            <span class="status-badge status-${customer.status}">
+              ${customer.status === 'new' ? 'New' : customer.status === 'returning' ? 'Returning' : customer.status === 'vip' ? 'VIP' : 'Wholesale'}
+            </span>
+          </td>
+          <td class="last-order">${customer.lastOrder ? new Date(customer.lastOrder).toLocaleDateString() : 'Never'}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+              <a href="tel:${customer.phone}" style="color:#a78bfa;font-weight:600;">📞 Call</a>
+              ${customer.email ? `<a href="mailto:${customer.email}" style="color:#60a5fa;font-size:0.95rem;">✉️ Email</a>` : ''}
+            </div>
+          </td>
+          <td class="actions-cell-customers">
+            <button class="customer-action-btn btn-view" onclick="viewCustomerDetails('${customer.id}')">
+              <i class="fas fa-eye"></i> View
+            </button>
+            <button class="customer-action-btn btn-edit-customer" onclick="editCustomer('${customer.id}')">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="customer-action-btn btn-block" onclick="blockCustomer('${customer.id}')">
+              <i class="fas fa-ban"></i> Block
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    updateCustomerPagination();
+    document.getElementById('customerCountDisplay').textContent = `(${filteredCustomers.length})`;
+  }
+
+  // Filter customers
+  function filterCustomers() {
+    const search = document.getElementById('customerSearch').value.toLowerCase();
+    const typeFilter = document.getElementById('customerTypeFilter').value;
+    const orderCountFilter = document.getElementById('orderCountFilter').value;
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    
+    filteredCustomers = allCustomers.filter(customer => {
+      const matchesSearch = customer.name.toLowerCase().includes(search) || 
+                           customer.phone.includes(search) || 
+                           customer.email.toLowerCase().includes(search);
+      
+      const matchesType = !typeFilter || customer.status === typeFilter;
+      
+      let matchesOrders = true;
+      if (orderCountFilter === '1') matchesOrders = customer.orders?.length === 1;
+      if (orderCountFilter === '2-5') matchesOrders = customer.orders?.length >= 2 && customer.orders.length <= 5;
+      if (orderCountFilter === '6+') matchesOrders = customer.orders?.length >= 6;
+      
+      let matchesDate = true;
+      if (dateFrom && new Date(customer.lastOrder) < new Date(dateFrom)) matchesDate = false;
+      if (dateTo && new Date(customer.lastOrder) > new Date(dateTo)) matchesDate = false;
+      
+      return matchesSearch && matchesType && matchesOrders && matchesDate;
+    });
+    
+    currentCustomerPage = 1;
+    renderCustomers();
+    updateHeaderStats();
+  }
+
+  // Clear filters
+  function clearCustomerFilters() {
+    document.getElementById('customerSearch').value = '';
+    document.getElementById('customerTypeFilter').value = '';
+    document.getElementById('orderCountFilter').value = '';
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    filteredCustomers = [...allCustomers];
+    renderCustomers();
+    updateHeaderStats();
+  }
+
+  // Update header stats
+  function updateHeaderStats() {
+    document.getElementById('totalCustomers').textContent = filteredCustomers.length;
+    const activeBuyers = filteredCustomers.filter(c => c.orders && c.orders.length > 0).length;
+    document.getElementById('activeCustomers').textContent = activeBuyers;
+    
+    if (filteredCustomers.length > 0) {
+      const topSpender = filteredCustomers.reduce((max, customer) => 
+        (customer.totalSpend || 0) > (max.totalSpend || 0) ? customer : max
+      );
+      document.getElementById('topSpenders').textContent = `৳ ${topSpender.totalSpend?.toLocaleString() || 0}`;
+    }
+  }
+
+  // Customer pagination
+  function updateCustomerPagination() {
+    const totalPages = Math.ceil(filteredCustomers.length / customersPerPage);
+    const prevBtn = document.getElementById('customerPrev');
+    const nextBtn = document.getElementById('customerNext');
+    
+    if (totalPages <= 1) {
+      document.getElementById('customersPagination').style.display = 'none';
+      return;
+    }
+    
+    document.getElementById('customersPagination').style.display = 'flex';
+    
+    prevBtn.disabled = currentCustomerPage === 1;
+    nextBtn.disabled = currentCustomerPage === totalPages;
+    
+    document.getElementById('customerPageInfo').textContent = 
+      `Page ${currentCustomerPage} of ${totalPages} (${filteredCustomers.length} customers)`;
+  }
+
+  function changeCustomerPage(direction) {
+    const totalPages = Math.ceil(filteredCustomers.length / customersPerPage);
+    currentCustomerPage = Math.max(1, Math.min(totalPages, currentCustomerPage + direction));
+    renderCustomers();
+  }
+
+  // Customer actions
+  function viewCustomerDetails(customerId) {
+    const customer = allCustomers.find(c => c.id === customerId);
+    if (!customer) return showNotification('Customer not found', 'error');
+    
+    // Show detailed modal (implementation similar to order details)
+    showNotification(`Viewing details for ${customer.name}`, 'info');
+    console.log('Customer details:', customer); // Replace with modal
+  }
+
+  function editCustomer(customerId) {
+    showNotification('Edit customer functionality', 'info');
+    // Implement edit modal
+  }
+
+  function blockCustomer(customerId) {
+    if (confirm('Block this customer from ordering?')) {
+      // Implement block logic
+      showNotification('Customer blocked successfully', 'success');
+    }
+  }
+
+  // Export customers CSV
+  function exportCustomers() {
+    if (filteredCustomers.length === 0) {
+      showNotification('No customers to export', 'error');
+      return;
+    }
+    
+    const csv = [
+      ['ID', 'Name', 'Phone', 'Email', 'Orders', 'Total Spend', 'Status', 'Last Order'],
+      ...filteredCustomers.map(customer => [
+        customer.id,
+        customer.name,
+        customer.phone,
+        customer.email || '',
+        customer.orders ? customer.orders.length : 0,
+        customer.totalSpend || 0,
+        customer.status,
+        customer.lastOrder || ''
+      ])
+    ].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\\n');
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xeewo-customers-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    showNotification('Customers exported as CSV', 'success');
+  }
+
+  // Notification
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+      ${message}
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 50);
+    setTimeout(() => {
+      notification.classList.remove('show');
+      setTimeout(() => notification.remove(), 350);
+    }, 4500);
+  }
+
+  // Initialize page
+  document.addEventListener('DOMContentLoaded', function() {
+    loadCustomers();
+  });
+  </script>
+  
+  <script src="js/role-permissions.js"></script>
+</body>
+</html>

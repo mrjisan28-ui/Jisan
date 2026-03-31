@@ -1,0 +1,777 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard - XeewO Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+  :root {
+    --primary: linear-gradient(135deg, #8b5cf6, #6366f1);
+    --success: linear-gradient(135deg, #10b981, #059669);
+    --danger: linear-gradient(135deg, #ef4444, #dc2626);
+    --warning: linear-gradient(135deg, #f59e0b, #d97706);
+    --info: linear-gradient(135deg, #06b6d4, #0891b2);
+    --purple: linear-gradient(135deg, #a855f7, #9333ea);
+    --bg-primary: rgba(15, 23, 42, 0.95);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-bg-alt: rgba(255, 255, 255, 0.08);
+    --border-light: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .analytics-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  /* Hero Header */
+  .analytics-hero {
+    background: var(--bg-primary);
+    backdrop-filter: blur(30px);
+    padding: 4rem 3rem;
+    border-radius: 32px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .analytics-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(99,102,241,0.05) 100%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .hero-text h1 {
+    font-size: 3.2rem;
+    background: var(--primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    font-size: 1.3rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 2rem;
+    max-width: 600px;
+  }
+
+  .date-range-selector {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    padding: 1.5rem 2rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .date-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .date-label {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .date-input {
+    background: rgba(255,255,255,0.03);
+    border: 2px solid var(--border-light);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .apply-date-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 1rem 2.5rem;
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .apply-date-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(139,92,246,0.4);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .kpi-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(25px);
+    padding: 2.5rem 2rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 35px 80px rgba(0,0,0,0.4);
+    border-color: rgba(139,92,246,0.3);
+  }
+
+  .kpi-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .kpi-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+
+  .kpi-primary .kpi-icon { background: var(--primary); }
+  .kpi-success .kpi-icon { background: var(--success); }
+  .kpi-warning .kpi-icon { background: var(--warning); }
+  .kpi-info .kpi-icon { background: var(--info); }
+
+  .kpi-value {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, white 0%, #e2e8f0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .kpi-change {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .change-up {
+    background: rgba(16,185,129,0.2);
+    color: #059669;
+  }
+
+  .change-down {
+    background: rgba(239,68,68,0.2);
+    color: #dc2626;
+  }
+
+  /* Charts Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .chart-card {
+    background: var(--glass-bg-alt);
+    backdrop-filter: blur(30px);
+    padding: 2.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    height: 400px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .chart-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.95);
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+
+  .chart-container {
+    height: 100%;
+    position: relative;
+  }
+
+  /* Recent Activity */
+  .activity-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+  }
+
+  .activity-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    height: 500px;
+  }
+
+  .activity-list {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border-light);
+    align-items: flex-start;
+  }
+
+  .activity-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  .activity-content h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #e2e8f0;
+  }
+
+  .activity-meta {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+
+  /* Responsive */
+  @media (max-width: 1400px) {
+    .charts-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .analytics-container {
+      padding: 1rem;
+    }
+
+    .hero-content {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 2rem;
+    }
+
+    .hero-text h1 {
+      font-size: 2.2rem;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .activity-section {
+      grid-template-columns: 1fr;
+    }
+  }
+  </style>
+</head>
+<body>
+
+
+  <div class="analytics-container">
+    <!-- Hero Header -->
+    <div class="analytics-hero">
+      <a href="admin-dashboard.html">Home</a>
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1>Business Intelligence</h1>
+          <p class="hero-subtitle">Real-time insights, trends analysis, revenue tracking and performance metrics for data-driven decisions</p>
+        </div>
+        
+        <div class="date-range-selector">
+          <div class="date-group">
+            <label class="date-label">From</label>
+            <input type="date" class="date-input" id="dateFrom">
+          </div>
+          <div class="date-group">
+            <label class="date-label">To</label>
+            <input type="date" class="date-input" id="dateTo">
+          </div>
+          <button class="apply-date-btn" onclick="applyDateFilter()">
+            <i class="fas fa-filter"></i> Apply
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-primary" onclick="showRevenueDetail()">
+        <div class="kpi-header">
+          <div class="kpi-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div>
+            <h3 style="color:rgba(255,255,255,0.8);margin-bottom:0.5rem;">Total Revenue</h3>
+          </div>
+        </div>
+        <div class="kpi-value" id="totalRevenueKPI">৳ 0</div>
+        <div class="kpi-change change-up" id="revenueChange">
+          <i class="fas fa-arrow-up"></i> +24.3% from last month
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-header">
+          <div class="kpi-icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <div>
+            <h3 style="color:rgba(255,255,255,0.8);margin-bottom:0.5rem;">Total Orders</h3>
+          </div>
+        </div>
+        <div class="kpi-value" id="totalOrdersKPI">0</div>
+        <div class="kpi-change change-up" id="ordersChange">
+          <i class="fas fa-arrow-up"></i> +18.7%
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-header">
+          <div class="kpi-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div>
+            <h3 style="color:rgba(255,255,255,0.8);margin-bottom:0.5rem;">Avg Order Value</h3>
+          </div>
+        </div>
+        <div class="kpi-value" id="avgOrderKPI">৳ 0</div>
+        <div class="kpi-change change-down" id="avgOrderChange">
+          <i class="fas fa-arrow-down"></i> -3.2%
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-header">
+          <div class="kpi-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div>
+            <h3 style="color:rgba(255,255,255,0.8);margin-bottom:0.5rem;">New Customers</h3>
+          </div>
+        </div>
+        <div class="kpi-value" id="newCustomersKPI">0</div>
+        <div class="kpi-change change-up" id="customersChange">
+          <i class="fas fa-arrow-up"></i> +12.1%
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid">
+      <!-- Revenue Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Revenue Trend</div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="legend-color" style="background: linear-gradient(135deg, #10b981, #059669);"></div>
+              <span>Revenue</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background: linear-gradient(135deg, #ef4444, #dc2626);"></div>
+              <span>Forecast</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Orders Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Orders by Day</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="ordersChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Top Products</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="productsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity & Metrics -->
+    <div class="activity-section">
+      <div class="activity-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Recent Activity</h3>
+        </div>
+        <div class="activity-list" id="activityList">
+          <!-- Dynamic activity feed -->
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Key Metrics</h3>
+        </div>
+        <div style="display:grid;gap:1.5rem;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Conversion Rate</span>
+            <span id="conversionRate" style="font-weight:700;color:#10b981;">3.8%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Cart Abandonment</span>
+            <span id="cartAbandonment" style="font-weight:700;color:#f59e0b;">67%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Bounce Rate</span>
+            <span id="bounceRate" style="font-weight:700;color:#ef4444;">42%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Avg Session Duration</span>
+            <span id="sessionDuration" style="font-weight:700;">2m 47s</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Repeat Purchase Rate</span>
+            <span id="repeatRate" style="font-weight:700;color:#8b5cf6;">28%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // Full admin access
+
+  let revenueChart, ordersChart, productsChart;
+  let analyticsData = {};
+
+  // Initialize analytics
+  function initAnalytics() {
+    loadAnalyticsData();
+    setupCharts();
+    updateLiveMetrics();
+    generateActivityFeed();
+  }
+
+  // Load data from localStorage
+  function loadAnalyticsData() {
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    
+    analyticsData = {
+      orders: orders,
+      totalRevenue: orders.reduce((sum, order) => sum + parseFloat(order.total || 0), 0),
+      totalOrders: orders.length,
+      customers: new Set(orders.map(o => o.phone)).size,
+      avgOrderValue: orders.length > 0 ? analyticsData.totalRevenue / orders.length : 0
+    };
+    
+    updateKPIs();
+  }
+
+  // Update KPI cards
+  function updateKPIs() {
+    document.getElementById('totalRevenueKPI').textContent = `৳ ${analyticsData.totalRevenue.toLocaleString()}`;
+    document.getElementById('totalOrdersKPI').textContent = analyticsData.totalOrders;
+    document.getElementById('avgOrderValueKPI').textContent = `৳ ${Math.round(analyticsData.avgOrderValue).toLocaleString()}`;
+    document.getElementById('newCustomersKPI').textContent = analyticsData.customers;
+  }
+
+  // Setup charts
+  function setupCharts() {
+    const ctx1 = document.getElementById('revenueChart').getContext('2d');
+    revenueChart = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Revenue',
+          data: [12000, 19000, 3000, 5000, 2000, 30000],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,0.1)',
+          tension: 0.4,
+          fill: true,
+          pointRadius: 6,
+          pointHoverRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { 
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: 'rgba(255,255,255,0.7)' }
+          },
+          x: { 
+            grid: { display: false },
+            ticks: { color: 'rgba(255,255,255,0.8)' }
+          }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById('ordersChart').getContext('2d');
+    ordersChart = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          data: [12, 19, 3, 5, 2, 3, 7],
+          backgroundColor: 'rgba(99,102,241,0.8)',
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { 
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: 'rgba(255,255,255,0.7)' }
+          },
+          x: { 
+            grid: { display: false },
+            ticks: { color: 'rgba(255,255,255,0.8)' }
+          }
+        }
+      }
+    });
+
+    const ctx3 = document.getElementById('productsChart').getContext('2d');
+    productsChart = new Chart(ctx3, {
+      type: 'doughnut',
+      data: {
+        labels: ['iPhone 15', 'MacBook Air', 'AirPods Pro', 'Samsung S24', 'Others'],
+        datasets: [{
+          data: [35, 25, 20, 15, 5],
+          backgroundColor: [
+            '#10b981',
+            '#3b82f6',
+            '#8b5cf6',
+            '#f59e0b',
+            '#ef4444'
+          ],
+          borderWidth: 0,
+          cutout: '65%'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { 
+          legend: { 
+            position: 'bottom',
+            labels: { 
+              padding: 20,
+              usePointStyle: true,
+              color: 'rgba(255,255,255,0.8)'
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Generate activity feed
+  function generateActivityFeed() {
+    const activities = [
+      { time: '2 mins ago', icon: 'shopping-cart', text: 'New order #001234 from Jisan Ahmed', type: 'success' },
+      { time: '15 mins ago', icon: 'user-plus', text: 'New customer registered', type: 'info' },
+      { time: '1 hour ago', icon: 'check-circle', text: 'Order #001233 delivered', type: 'success' },
+      { time: '2 hours ago', icon: 'dollar-sign', text: '৳15,000 revenue today', type: 'primary' },
+      { time: '5 hours ago', icon: 'box', text: 'Product restocked (iPhone 15)', type: 'warning' }
+    ];
+    
+    const list = document.getElementById('activityList');
+    list.innerHTML = activities.map(activity => `
+      <div class="activity-item">
+        <div class="activity-icon" style="background: ${activity.type === 'success' ? 'rgba(16,185,129,0.2)' : activity.type === 'info' ? 'rgba(59,130,246,0.2)' : 'rgba(139,92,246,0.2)'}; color: ${activity.type === 'success' ? '#059669' : activity.type === 'info' ? '#3b82f6' : '#8b5cf6'};">
+          <i class="fas fa-${activity.icon}"></i>
+        </div>
+        <div class="activity-content">
+          <h4>${activity.text}</h4>
+          <div class="activity-meta">${activity.time}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Update live metrics
+  function updateLiveMetrics() {
+    // Simulate real-time updates
+    setInterval(() => {
+      const randomGrowth = (Math.random() - 0.5) * 50;
+      const newRevenue = parseFloat(document.getElementById('totalRevenueKPI').textContent.replace('৳ ', '')) + randomGrowth;
+      document.getElementById('totalRevenueKPI').textContent = `৳ ${Math.round(newRevenue).toLocaleString()}`;
+    }, 10000);
+  }
+
+  // Date filter
+  function applyDateFilter() {
+    // Implement date filtering logic
+    showNotification('Date filter applied', 'success');
+  }
+
+  // Show detail modals
+  function showRevenueDetail() {
+    showNotification('Revenue analytics detail view', 'info');
+  }
+
+  // Notification system
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#8b5cf6'};
+      color: white;
+      padding: 1.5rem 2.5rem;
+      border-radius: 20px;
+      font-weight: 600;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      z-index: 10001;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    `;
+    
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+      notification.style.transform = 'translateX(100%)';
+      setTimeout(() => notification.remove(), 400);
+    }, 4000);
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', initAnalytics);
+  </script>
+  <script src="js/role-permissions.js"></script>
+</body>
+</html>

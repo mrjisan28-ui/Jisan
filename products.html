@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products Management - XeewO Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+  :root {
+    --primary: linear-gradient(135deg, #8b5cf6, #6366f1);
+    --success: linear-gradient(135deg, #10b981, #059669);
+    --danger: linear-gradient(135deg, #ef4444, #dc2626);
+    --warning: linear-gradient(135deg, #f59e0b, #d97706);
+    --info: linear-gradient(135deg, #06b6d4, #0891b2);
+    --bg-primary: rgba(15, 23, 42, 0.95);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --border-light: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  .products-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--bg-primary);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .page-title-section h1 {
+    font-size: 2.5rem;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    font-weight: 800;
+  }
+
+  .page-subtitle {
+    color: rgba(255,255,255,0.7);
+    font-size: 1.1rem;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .add-product-btn {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 1.2rem 2.5rem;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.3);
+  }
+
+  .add-product-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(16,185,129,0.4);
+  }
+
+  .refresh-btn {
+    background: var(--glass-bg);
+    color: rgba(255,255,255,0.8);
+    border: 2px solid var(--border-light);
+    padding: 1rem 2rem;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Filters & Stats Row */
+  .filters-stats-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    align-items: end;
+  }
+
+  .filters-section {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-label {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .filter-input, .filter-select {
+    padding: 1rem 1.5rem;
+    border: 2px solid var(--border-light);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    color: white;
+    font-size: 1rem;
+    min-width: 180px;
+    backdrop-filter: blur(10px);
+  }
+
+  .stats-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .stat-card-small {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    padding: 1.8rem 1.5rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    text-align: center;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+
+  .stat-card-small:hover {
+    transform: translateY(-5px);
+    border-color: rgba(139,92,246,0.3);
+  }
+
+  .stat-icon-small {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+
+  .stat-number-small {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Products Grid */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 2rem;
+  }
+
+  .product-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 2rem;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    border-color: rgba(139,92,246,0.3);
+  }
+
+  .product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .product-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 3px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .product-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .product-category {
+    background: rgba(139,92,246,0.2);
+    color: #a78bfa;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  .product-prices {
+    margin: 1.5rem 0;
+  }
+
+  .price-current {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--success);
+    margin-right: 1rem;
+  }
+
+  .price-original {
+    color: #94a3b8;
+    font-size: 1.3rem;
+    text-decoration: line-through;
+  }
+
+  .product-stock {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    font-size: 1rem;
+  }
+
+  .stock-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .stock-in {
+    background: rgba(16,185,129,0.2);
+    color: #059669;
+    border: 1px solid rgba(16,185,129,0.3);
+  }
+
+  .stock-low {
+    background: rgba(245,158,11,0.2);
+    color: #d97706;
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+
+  .stock-out {
+    background: rgba(239,68,68,0.2);
+    color: #dc2626;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .product-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .action-button {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    border: none;
+    border-radius: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .btn-edit {
+    background: var(--primary);
+    color: white;
+  }
+
+  .btn-duplicate {
+    background: var(--info);
+    color: white;
+  }
+
+  .btn-delete {
+    background: var(--danger);
+    color: white;
+  }
+
+  .action-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  }
+
+  /* Add/Edit Product Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s ease;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal {
+    background: var(--bg-primary);
+    backdrop-filter: blur(30px);
+    border: 1px solid var(--border-light);
+    border-radius: 32px;
+    padding: 3.5rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.8) translateY(50px);
+    transition: all 0.4s ease;
+    position: relative;
+  }
+
+  .modal-overlay.show .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .modal-title {
+    font-size: 2rem;
+    background: var(--primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .modal-close:hover {
+    background: rgba(239,68,68,0.2);
+    color: #ef4444;
+  }
+
+  .form-group {
+    margin-bottom: 2rem;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 0.8rem;
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 1.2rem 1.5rem;
+    border: 2px solid var(--border-light);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    color: white;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
+  }
+
+  .form-textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .price-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .stock-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .btn-save {
+    flex: 1;
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 1.5rem 3rem;
+    border-radius: 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-cancel {
+    background: var(--glass-bg);
+    color: rgba(255,255,255,0.8);
+    border: 2px solid var(--border-light);
+    padding: 1.5rem 3rem;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-save:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(16,185,129,0.4);
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .products-container {
+      padding: 1rem;
+    }
+
+    .page-header {
+      flex-direction: column;
+      text-align: center;
+      gap: 2rem;
+    }
+
+    .header-actions {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .filters-stats-row {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .products-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .price-inputs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .products-grid > * {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  .products-grid > *:nth-child(1) { animation-delay: 0.1s; }
+  .products-grid > *:nth-child(2) { animation-delay: 0.2s; }
+  .products-grid > *:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+
+  <div class="products-container">
+    
+    <div class="page-header">
+      <a href="admin-dashboard.html">Home</a>
+      <div class="page-title-section">
+        <h1><i class="fas fa-store"></i> Products Management</h1>
+        <p class="page-subtitle">Complete control over store products, pricing, stock & inventory</p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="add-product-btn" onclick="openAddProductModal()">
+          <i class="fas fa-plus"></i>
+          Add New Product
+        </button>
+        <button class="refresh-btn" onclick="loadProducts()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+   
+    <div class="filters-stats-row">
+      <div class="filters-section">
+        <div class="filter-group">
+          <label class="filter-label">Search Products</label>
+          <input type="text" class="filter-input" id="searchInput" placeholder="Name, SKU or description..." oninput="applyProductFilters()">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Category</label>
+          <select class="filter-select" id="categoryFilter" onchange="applyProductFilters()">
+            <option value="">All Categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="accessories">Accessories</option>
+            <option value="home">Home & Garden</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Stock Status</label>
+          <select class="filter-select" id="stockFilter" onchange="applyProductFilters()">
+            <option value="">All Stock</option>
+            <option value="in-stock">In Stock</option>
+            <option value="low-stock">Low Stock</option>
+            <option value="out-of-stock">Out of Stock</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="add-product-btn" onclick="clearProductFilters()" style="padding:1.2rem 2.5rem;">
+        <i class="fas fa-redo"></i> Clear Filters
+      </button>
+
+      <div class="stats-section">
+        <div class="stat-card-small">
+          <div class="stat-icon-small" style="background:var(--primary);">
+            <i class="fas fa-box"></i>
+          </div>
+          <div class="stat-number-small" id="totalProducts">0</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card-small">
+          <div class="stat-icon-small" style="background:var(--success);">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-number-small" id="inStockCount">0</div>
+          <div class="stat-label">In Stock</div>
+        </div>
+        <div class="stat-card-small">
+          <div class="stat-icon-small" style="background:var(--warning);">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="stat-number-small" id="lowStockCount">0</div>
+          <div class="stat-label">Low Stock</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid">
+      <!-- Dynamic product cards -->
+    </div>
+
+    <!-- Bulk Actions -->
+    <div style="text-align:center;padding:3rem;background:var(--glass-bg);border-radius:24px;border:1px solid var(--border-light);margin-top:2rem;">
+      <h3 style="margin-bottom:1rem;color:rgba(255,255,255,0.8);">Bulk Actions</h3>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="action-button btn-edit" onclick="bulkEditSelected()">Edit Selected</button>
+        <button class="action-button btn-duplicate" onclick="duplicateSelected()">Duplicate Selected</button>
+        <button class="action-button btn-delete" onclick="deleteSelected()">Delete Selected</button>
+      </div>
+      <p style="color:rgba(255,255,255,0.6);margin-top:1rem;font-size:0.95rem;">Select products above to enable bulk actions</p>
+    </div>
+  </div>
+
+  <script>
+  let allProducts = [];
+  let filteredProducts = [];
+  let selectedProducts = new Set();
+
+  // Full admin access
+
+  // Load products from localStorage or demo data
+  function loadProducts() {
+    try {
+      // Try to load from localStorage
+      allProducts = JSON.parse(localStorage.getItem('products') || '[]');
+      
+      if (allProducts.length === 0) {
+        // Generate demo products if empty
+        allProducts = generateDemoProducts();
+        localStorage.setItem('products', JSON.stringify(allProducts));
+      }
+      
+      filteredProducts = [...allProducts];
+      renderProducts();
+      updateStats();
+    } catch (error) {
+      console.error('Error loading products:', error);
+      showNotification('Error loading products', 'error');
+    }
+  }
+
+  // Generate demo products
+  function generateDemoProducts() {
+    return [
+      {
+        id: 1,
+        name: 'iPhone 15 Pro Max',
+        sku: 'IPH15PM-128GB',
+        category: 'electronics',
+        description: 'Latest iPhone with A17 Pro chip, titanium frame, 48MP camera system',
+        price: 145000,
+        originalPrice: 165000,
+        stock: 12,
+        image: 'image/1.jfif',
+        status: 'active'
+      },
+      {
+        id: 2,
+        name: 'Samsung Galaxy S24 Ultra',
+        sku: 'GALAXYS24U',
+        category: 'electronics',
+        description: 'S Pen included, 200MP camera, 6.8" Dynamic AMOLED display',
+        price: 135000,
+        originalPrice: 155000,
+        stock: 8,
+        image: 'image/2.jfif',
+        status: 'active'
+      },
+      {
+        id: 3,
+        name: 'MacBook Air M3',
+        sku: 'MACAIR-M3',
+        category: 'electronics',
+        description: '13.6-inch Liquid Retina display, 18hr battery, fanless design',
+        price: 145000,
+        originalPrice: 165000,
+        stock: 5,
+        image: 'image/3.jfif',
+        status: 'active'
+      },
+      {
+        id: 4,
+        name: 'AirPods Pro 2',
+        sku: 'AIRP-PRO2',
+        category: 'electronics',
+        description: 'Active Noise Cancellation 2x, Adaptive Transparency, USB-C charging',
+        price: 28500,
+        originalPrice: 32000,
+        stock: 25,
+        image: 'image/4.jfif',
+        status: 'active'
+      },
+      {
+        id: 5,
+        name: 'Nike Air Jordan 1',
+        sku: 'AJ1-HIGH',
+        category: 'clothing',
+        description: 'Premium leather, Chicago colorway, true to size',
+        price: 18500,
+        originalPrice: 22000,
+        stock: 3,
+        image: 'image/5.jfif',
+        status: 'low-stock'
+      }
+    ];
+  }
+
+  // Render products grid
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    
+    if (filteredProducts.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:6rem 2rem;color:rgba(255,255,255,0.4);">
+          <i class="fas fa-box-open" style="font-size:8rem;margin-bottom:2rem;opacity:0.3;"></i>
+          <h2 style="font-size:2.5rem;margin-bottom:1rem;">No Products Found</h2>
+          <p style="font-size:1.2rem;">Try adjusting filters or add your first product</p>
+          <button class="add-product-btn" onclick="openAddProductModal()" style="margin-top:2rem;">
+            <i class="fas fa-plus"></i> Add First Product
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filteredProducts.map(product => {
+      const stockClass = product.stock > 10 ? 'stock-in' : product.stock > 0 ? 'stock-low' : 'stock-out';
+      const stockText = product.stock > 10 ? 'In Stock' : product.stock > 0 ? `${product.stock} Low` : 'Out of Stock';
+      
+      return `
+        <div class="product-card" data-product-id="${product.id}">
+          <input type="checkbox" class="product-select" onchange="toggleProductSelection(${product.id})">
+          <div class="product-header">
+            <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMzMzIi8+PHRleHQgeD0iNTAlIiB5PSI1NSUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='">
+            <div style="position:absolute;top:1rem;right:1rem;">
+              <label class="product-select-wrapper">
+                <input type="checkbox" class="product-select" onchange="toggleProductSelection(${product.id})">
+                <i class="fas fa-check"></i>
+              </label>
+            </div>
+          </div>
+          
+          <h3 class="product-title">${product.name}</h3>
+          <div class="product-category">${product.category}</div>
+          
+          <div class="product-prices">
+            <span class="price-current">৳${product.price.toLocaleString()}</span>
+            ${product.originalPrice ? `<span class="price-original">৳${product.originalPrice.toLocaleString()}</span>` : ''}
+          </div>
+          
+          <div class="product-stock">
+            <i class="fas fa-warehouse"></i>
+            <span class="stock-badge ${stockClass}">${stockText}</span>
+          </div>
+          
+          <div style="margin:1.5rem 0;font-size:0.95rem;color:rgba(255,255,255,0.7);line-height:1.5;">
+            ${product.description.substring(0, 100)}${product.description.length > 100 ? '...' : ''}
+          </div>
+          
+          <div class="product-actions">
+            <button class="action-button btn-edit" onclick="editProduct(${product.id})">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="action-button btn-duplicate" onclick="duplicateProduct(${product.id})">
+              <i class="fas fa-copy"></i> Duplicate
+            </button>
+            <button class="action-button btn-delete" onclick="deleteProduct(${product.id})">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Re-attach event listeners for checkboxes
+    document.querySelectorAll('.product-select').forEach(cb => {
+      cb.onchange = () => toggleProductSelection(parseInt(cb.closest('.product-card').dataset.productId));
+    });
+  }
+
+  // Filter products
+  function applyProductFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const stockFilter = document.getElementById('stockFilter').value;
+    
+    filteredProducts = allProducts.filter(product => {
+      const matchesSearch = product.name.toLowerCase().includes(search) || 
+                           product.sku.toLowerCase().includes(search) || 
+                           product.description.toLowerCase().includes(search);
+      
+      const matchesCategory = !category || product.category === category;
+      
+      let matchesStock = true;
+      if (stockFilter === 'in-stock') matchesStock = product.stock > 10;
+      if (stockFilter === 'low-stock') matchesStock = product.stock > 0 && product.stock <= 10;
+      if (stockFilter === 'out-of-stock') matchesStock = product.stock <= 0;
+      
+      return matchesSearch && matchesCategory && matchesStock;
+    });
+    
+    renderProducts();
+    updateStats();
+  }
+
+  // Clear product filters
+  function clearProductFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('stockFilter').value = '';
+    filteredProducts = [...allProducts];
+    renderProducts();
+    updateStats();
+  }
+
+  // Update stats
+  function updateStats() {
+    const total = filteredProducts.length;
+    const inStock = filteredProducts.filter(p => p.stock > 10).length;
+    const lowStock = filteredProducts.filter(p => p.stock > 0 && p.stock <= 10).length;
+    
+    document.getElementById('totalProducts').textContent = total;
+    document.getElementById('inStockCount').textContent = inStock;
+    document.getElementById('lowStockCount').textContent = lowStock;
+  }
+
+  // Product selection
+  function toggleProductSelection(productId) {
+    const checkbox = event.target;
+    if (checkbox.checked) {
+      selectedProducts.add(productId);
+    } else {
+      selectedProducts.delete(productId);
+    }
+    
+    updateBulkActions();
+  }
+
+  function updateBulkActions() {
+    const count = selectedProducts.size;
+    const bulkSection = document.querySelector('.bulk-actions p');
+    if (bulkSection) {
+      bulkSection.textContent = count === 0 ? 
+        'Select products above to enable bulk actions' : 
+        `Selected ${count} product${count > 1 ? 's' : ''}`;
+    }
+  }
+
+  // Edit product
+  function editProduct(productId) {
+    const product = allProducts.find(p => p.id === productId);
+    if (product) {
+      openEditProductModal(product);
+    }
+  }
+
+  // Duplicate product
+  function duplicateProduct(productId) {
+    const product = allProducts.find(p => p.id === productId);
+    if (product) {
+      const duplicated = {...product, id: Date.now(), name: product.name + ' (Copy)'};
+      allProducts.push(duplicated);
+      localStorage.setItem('products', JSON.stringify(allProducts));
+      loadProducts();
+      showNotification('Product duplicated successfully', 'success');
+    }
+  }
+
+  // Delete product
+  function deleteProduct(productId) {
+    if (confirm('Delete this product? This cannot be undone.')) {
+      allProducts = allProducts.filter(p => p.id !== productId);
+      localStorage.setItem('products', JSON.stringify(allProducts));
+      loadProducts();
+      showNotification('Product deleted', 'error');
+    }
+  }
+
+  // Bulk actions
+  function bulkEditSelected() {
+    if (selectedProducts.size === 0) return showNotification('No products selected', 'warning');
+    
+    const products = Array.from(selectedProducts).map(id => allProducts.find(p => p.id === id)).filter(Boolean);
+    // Implement bulk edit logic
+    showNotification(`${selectedProducts.size} products selected for bulk edit`, 'info');
+  }
+
+  function duplicateSelected() {
+    if (selectedProducts.size === 0) return showNotification('No products selected', 'warning');
+    
+    const duplicates = Array.from(selectedProducts).map(id => {
+      const original = allProducts.find(p => p.id === id);
+      return original ? {...original, id: Date.now(), name: original.name + ' (Copy)' } : null;
+    }).filter(Boolean);
+    
+    allProducts.push(...duplicates);
+    localStorage.setItem('products', JSON.stringify(allProducts));
+    loadProducts();
+    selectedProducts.clear();
+    showNotification(`${duplicates.length} products duplicated`, 'success');
+  }
+
+  function deleteSelected() {
+    if (selectedProducts.size === 0) return showNotification('No products selected', 'warning');
+    
+    if (confirm(`Delete ${selectedProducts.size} selected products?`)) {
+      allProducts = allProducts.filter(p => !selectedProducts.has(p.id));
+      localStorage.setItem('products', JSON.stringify(allProducts));
+      loadProducts();
+      selectedProducts.clear();
+      showNotification(`${selectedProducts.size} products deleted`, 'error');
+    }
+  }
+
+  // Modal functions
+  function openAddProductModal() {
+    openProductModal({ id: Date.now(), name: '', sku: '', category: '', description: '', price: '', originalPrice: '', stock: 0, image: '', status: 'active' });
+  }
+
+  function openEditProductModal(product) {
+    openProductModal(product);
+  }
+
+  function openProductModal(product) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">${product.id ? 'Edit Product' : 'Add New Product'}</h2>
+          <button class="modal-close" onclick="closeProductModal()">&times;</button>
+        </div>
+        
+        <form id="productForm">
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input type="text" class="form-input" value="${product.name || ''}" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">SKU / Product Code</label>
+            <input type="text" class="form-input" value="${product.sku || ''}">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" required>
+              <option value="electronics" ${product.category === 'electronics' ? 'selected' : ''}>Electronics</option>
+              <option value="clothing" ${product.category === 'clothing' ? 'selected' : ''}>Clothing</option>
+              <option value="accessories" ${product.category === 'accessories' ? 'selected' : ''}>Accessories</option>
+              <option value="home" ${product.category === 'home' ? 'selected' : ''}>Home & Garden</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" placeholder="Product description...">${product.description || ''}</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Pricing</label>
+            <div class="price-inputs">
+              <div>
+                <label style="font-size:0.9rem;">Current Price (৳)</label>
+                <input type="number" class="form-input" value="${product.price || ''}" min="0" step="0.01" required>
+              </div>
+              <div>
+                <label style="font-size:0.9rem;">Original Price (৳)</label>
+                <input type="number" class="form-input" value="${product.originalPrice || ''}" min="0" step="0.01">
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Stock & Inventory</label>
+            <div class="stock-inputs">
+              <input type="number" class="form-input" value="${product.stock || 0}" min="0" placeholder="Stock quantity">
+              <select class="form-select">
+                <option value="active" ${product.status === 'active' ? 'selected' : ''}>Active</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Product Image URL</label>
+            <input type="url" class="form-input" value="${product.image || ''}" placeholder="https://example.com/image.jpg">
+          </div>
+        </form>
+        
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeProductModal()">Cancel</button>
+          <button class="btn-save" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.classList.add('show'), 50);
+    
+    // Form handling
+    document.getElementById('productForm').onsubmit = saveProduct;
+  }
+
+  function closeProductModal() {
+    document.querySelector('.modal-overlay')?.remove();
+  }
+
+  function saveProduct() {
+    // Implement save logic
+    showNotification('Product saved successfully!', 'success');
+    closeProductModal();
+    loadProducts();
+  }
+
+  // Notification
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.style.cssText = `
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#8b5cf6'};
+      color: white;
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      font-weight: 600;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      z-index: 10001;
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+    `;
+    
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+      notification.style.transform = 'translateX(100%)';
+      setTimeout(() => notification.remove(), 400);
+    }, 4000);
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    loadProducts();
+  });
+  </script>
+  <script src="js/role-permissions.js"></script>
+</body>
+</html>

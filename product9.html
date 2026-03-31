@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ring - Premium Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">XeewO</a>
+  
+  <div class="search-container">
+    <input type="search" placeholder="Search products..." id="searchInput">
+    <button onclick="performSearch()">🔍</button>
+  </div>
+  
+  <ul class="navbar-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="about.html" class="nav-link">About</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+    <li>
+      <a href="addtocard.html" class="nav-link cart-link">
+        🛒 Cart 
+        <span class="cart-badge" id="navCartCount">0</span>
+      </a>
+    </li>
+  </ul>
+  
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<div style="height: 80px;"></div>
+
+<div class="product-detail">
+  <a href="index.html" class="back-btn">← Back to Shop</a>
+  
+  <div class="product-info">
+    <img src="image/9.jfif" alt="Ring">
+    
+    <div class="details">
+      <h1>Diamond Ring</h1>
+      <p>Beautiful diamond ring made with 925 sterling silver, sparkling cubic zirconia stones, comfortable fit, perfect for engagement, wedding, or daily luxury wear.</p>
+      <h2>৳150</h2>
+      <label for="sizeSelect9">Size:</label>
+      <select id="sizeSelect9">
+        <option value="S">S</option>
+        <option value="M" selected>M</option>
+        <option value="L">L</option>
+      </select>
+      <br><br>
+
+      <button onclick="addToCart('prod9')" class="add-cart-btn">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>

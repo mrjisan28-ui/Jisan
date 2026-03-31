@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bracelet - Premium Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">XeewO</a>
+  
+  <div class="search-container">
+    <input type="search" placeholder="Search products..." id="searchInput">
+    <button onclick="performSearch()">🔍</button>
+  </div>
+  
+  <ul class="navbar-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="about.html" class="nav-link">About</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+    <li>
+      <a href="addtocard.html" class="nav-link cart-link">
+        🛒 Cart 
+        <span class="cart-badge" id="navCartCount">0</span>
+      </a>
+    </li>
+  </ul>
+  
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<div style="height: 80px;"></div>
+
+<div class="product-detail">
+  <a href="index.html" class="back-btn">← Back to Shop</a>
+  
+  <div class="product-info">
+    <img src="image/10.jfif" alt="Bracelet">
+    
+    <div class="details">
+      <h1>Charm Bracelet</h1>
+      <p>Fashionable charm bracelet with heart and star pendants, 925 sterling silver chain, adjustable length, perfect gift for any occasion or everyday elegance.</p>
+      <h2>৳180</h2>
+      <label for="sizeSelect6">Size:</label>
+      <select id="sizeSelect6">
+        <option value="M">M</option>
+        <option value="L" selected>L</option>
+        <option value="XL">XL</option>
+      </select>
+      <br><br>
+      <button onclick="addToCart('prod10')" class="add-cart-btn">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>

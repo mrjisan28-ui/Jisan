@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout - XeewO</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">XeewO</a>
+  <div class="search-container">
+    <input type="search" placeholder="Search products..." id="searchInput">
+    <button onclick="performSearch()">🔍</button>
+  </div>
+  <ul class="navbar-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="about.html" class="nav-link">About</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+    <li><a href="addtocard.html" class="nav-link cart-link">
+      🛒 Cart <span class="cart-badge" id="navCartCount">0</span>
+    </a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<div style="height: 80px;"></div>
+
+<div class="checkout-container">
+  <h2>✅ Checkout</h2>
+  
+  <div class="order-summary">
+    <h3>Order Summary</h3>
+    <div id="checkout-items"></div>
+    <div class="total-line">
+      <strong>Total: <span id="checkout-total">৳0</span></strong>
+    </div>
+  </div>
+
+  <div class="checkout-form">
+    <h3>Payment Method</h3>
+    <select id="payment-method" onchange="togglePaymentDetails()">
+      <option value="">-- Select Payment --</option>
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+      <option value="Rocket">Rocket</option>
+      <option value="Visa">Visa Card</option>
+      <option value="MasterCard">MasterCard</option>
+      <option value="COD">Cash On Delivery</option>
+    </select>
+
+    <div id="payment-details" style="display:none; margin-top: 20px;">
+      <label>Payment Details:</label>
+      <input type="text" id="payment-info" placeholder="Phone/Card number">
+      <label>Customer Name:</label>
+      <input type="text" id="customer-name" placeholder="Your name">
+      <label>Phone:</label>
+      <input type="tel" id="customer-phone" placeholder="01XXXXXXXXX">
+      <label>Address:</label>
+      <textarea id="delivery-address" placeholder="Delivery address"></textarea>
+    </div>
+
+    <button onclick="confirmOrder()" class="confirm-btn" id="confirm-btn" disabled>Confirm Order</button>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/orders-auto.js"></script>
+<script>
+function togglePaymentDetails() {
+  const method = document.getElementById('payment-method').value;
+  const details = document.getElementById('payment-details');
+  const btn = document.getElementById('confirm-btn');
+  if (method) {
+    details.style.display = 'block';
+    btn.disabled = false;
+  } else {
+    details.style.display = 'none';
+    btn.disabled = true;
+  }
+}
+
+
+function showCheckoutSummary() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let container = document.getElementById("checkout-items");
+  let totalEl = document.getElementById("checkout-total");
+  
+  if (cart.length === 0) {
+    container.innerHTML = "<p>No items in cart</p>";
+    return;
+  }
+
+  let total = 0;
+
+  let html = '';
+  cart.forEach(item => {
+    let p = window.products[item.id];
+    if (p) {
+      let subtotal = p.price * item.qty;
+      total += subtotal;
+      html += `
+        <div class="checkout-item" style="display: flex; gap: 15px; align-items: center; margin-bottom: 10px; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+          <img src="${p.img}" alt="${p.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
+          <div>
+            <strong>ID: ${item.id}</strong><br>
+            <strong>${p.name}</strong><br>
+            Price: ৳${p.price} × ${item.qty}
+          </div>
+          <div style="margin-left: auto; font-weight: bold;">
+            ৳${subtotal}
+          </div>
+        </div>`;
+    }
+  });
+
+
+  container.innerHTML = html;
+  totalEl.textContent = `৳${total}`;
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  showCheckoutSummary();
+  updateCount();
+});
+</script>
+</body>
+</html>
+

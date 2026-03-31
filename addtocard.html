@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Add to Cart - XeewO</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+  .form-section {
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 12px;
+    margin: 20px 0;
+    backdrop-filter: blur(10px);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .form-group {
+    margin-bottom: 15px;
+  }
+  .form-group.full-width {
+    grid-column: span 2;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.9);
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+  }
+  
+  .payment-proof-section {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 2px solid #f59e0b;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+  }
+  .payment-proof-section h4 {
+    color: #b45309;
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+  .cod-message {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    border: 2px solid #10b981;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+    text-align: center;
+  }
+  .cod-message h4 {
+    color: #065f46;
+    margin-bottom: 10px;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+  .btn-clear {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-confirm {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+  }
+  .btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+  }
+  .btn-clear:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(239,68,68,0.4);
+  }
+  @media (max-width: 768px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+    .action-buttons {
+      flex-direction: column;
+      align-items: center;
+    }
+    .btn-confirm, .btn-clear {
+      width: 100%;
+      max-width: 300px;
+    }
+  }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">XeewO</a>
+  <div class="search-container">
+    <input type="search" placeholder="Search products..." id="searchInput">
+    <button onclick="performSearch()">🔍</button>
+  </div>
+  <ul class="navbar-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="about.html" class="nav-link">About</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+    <li><a href="addtocard.html" class="nav-link cart-link">
+      🛒 Cart <span class="cart-badge" id="navCartCount">1</span>
+    </a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div style="height: 80px;"></div>
+
+<!-- Cart Summary -->
+<div class="form-section">
+  <h2 style="text-align:center;color:#10b981;margin-bottom:20px;">🛒 Your Cart</h2>
+<div id="cartSummary" class="form-section" style="text-align:center;">
+    <h3>🛒 Cart Items (<span id="cartItemCount">0</span>)</h3>
+    <div id="cart-items"></div>
+  </div>
+<div style="text-align:center;margin-top:20px;font-size:24px;color:#10b981;">
+    <strong id="cartTotal">Total: ৳<span id="totalAmount">0</span></strong>
+  </div>
+</div>
+
+<!-- Payment Form Section -->
+<div class="form-section">
+  <h3>💳 Payment Method</h3>
+  <div class="form-group">
+    <select id="payment-method" onchange="handlePaymentChange()" required>
+      <option value="">Choose payment method</option>
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+      <option value="Rocket">Rocket</option>
+      <option value="COD">💰 Cash On Delivery</option>
+    </select>
+  </div>
+  
+  <div id="payment-details-container"></div>
+</div>
+
+<!-- Customer Details -->
+<div class="form-section">
+  <h3>👤 Customer Information</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Full Name *</label>
+      <input type="text" id="customer-name" placeholder="Enter full name">
+    </div>
+    <div class="form-group">
+      <label>Mobile Number *</label>
+      <input type="tel" id="customer-phone" placeholder="01XXXXXXXXX">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="customer-email" placeholder="your@gmail.com">
+    </div>
+    <div class="form-group">
+      <label>Alternate Phone</label>
+      <input type="tel" id="alternate-phone" placeholder="Optional">
+    </div>
+  </div>
+  <div class="form-group full-width">
+    <label>📍 Complete Delivery Address *</label>
+    <textarea id="delivery-address" rows="4" placeholder="House no, Road no, Area, City, Landmark, Contact person name"></textarea>
+  </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-buttons">
+  <button class="btn-clear" onclick="clearCart()">🗑️ Empty Cart</button>
+  <button class="btn-confirm" onclick="placeOrder()" id="place-order-btn" disabled>✅ Confirm & Place Order</button>
+</div>
+
+<script src="js/script.js"></script>
+<script src="java/script.js"></script>
+<script>
+// Payment method handler - COD vs Digital
+function handlePaymentChange() {
+  const method = document.getElementById('payment-method').value;
+  const container = document.getElementById('payment-details-container');
+  const placeBtn = document.getElementById('place-order-btn');
+  
+  container.innerHTML = '';
+  
+  if (method === 'COD') {
+    // COD - NO proof required
+    container.innerHTML = `
+      <div class="cod-message">
+        <h4>✅ Cash On Delivery Selected</h4>
+        <p><strong>।</strong></p>
+        <p>Delivery charge: ৳130 (inside Dhaka) <br>৳200 (outside Dhaka)</p>
+       </p>
+      </div>
+    `;
+  } else if (method) {
+    // Digital Payment - PROOF required
+    container.innerHTML = `
+      <div class="payment-proof-section">
+        <h4>📱 Payment Proof Required (Mandatory)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Payment Number *</label>
+            <input type="text" id="payment-number" placeholder="Merchant payment number">
+          </div>
+          <div class="form-group">
+            <label>Transaction ID (TXID) *</label>
+            <input type="text" id="txid" placeholder="17 digit TXID from app">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Payment Screenshot *</label>
+            <input type="url" id="screenshot" placeholder="https://imgur.com/xxxx">
+          </div>
+          <div class="form-group">
+            <label>Payment Time *</label>
+            <input type="datetime-local" id="payment-time" step="1">
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  // Enable place order button if form valid
+  placeBtn.disabled = !method;
+}
+
+// Place order with validation
+function placeOrder() {
+  const method = document.getElementById('payment-method').value;
+  
+  // Basic validation
+  const requiredFields = ['customer-name', 'customer-phone', 'delivery-address'];
+  for (let field of requiredFields) {
+    if (!document.getElementById(field).value.trim()) {
+      alert('Please fill all required fields!');
+      return;
+    }
+  }
+  
+  if (!method) {
+    alert('Please select payment method!');
+    return;
+  }
+  
+  let orderData = {
+    name: document.getElementById('customer-name').value.trim(),
+    phone: document.getElementById('customer-phone').value.trim(),
+    email: document.getElementById('customer-email').value.trim(),
+    address: document.getElementById('delivery-address').value.trim(),
+    method,
+    total: 500,
+    date: new Date().toLocaleString(),
+    id: Date.now()
+  };
+  
+  // Payment proof validation
+  if (method !== 'COD') {
+    const paymentNumber = document.getElementById('payment-number')?.value.trim();
+    const txid = document.getElementById('txid')?.value.trim();
+    const screenshot = document.getElementById('screenshot')?.value.trim();
+    const paymentTime = document.getElementById('payment-time')?.value;
+    
+    if (!paymentNumber || !txid || !screenshot || !paymentTime) {
+      alert('Payment proof incomplete! TXID, screenshot & time required.');
+      return;
+    }
+    
+    orderData.paymentNumber = paymentNumber;
+    orderData.txid = txid;
+    orderData.screenshot = screenshot;
+    orderData.paymentTime = paymentTime;
+  }
+  
+  // Final confirmation
+  if (confirm(`Order #${orderData.id}\n\n${orderData.name}\n${orderData.phone}\n${orderData.method}\n৳${orderData.total}\n\nPlace Order?`)) {
+    
+    // Save order
+    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    orders.unshift(orderData);
+    localStorage.setItem('orders', JSON.stringify(orders));
+    
+    // Clear cart
+    localStorage.removeItem('cart');
+    
+    alert(`✅ Order #${orderData.id} placed successfully!\n\nWe will call ${orderData.phone} shortly.`);
+    
+    // Reset form
+    document.querySelector('form')?.reset();
+    handlePaymentChange();
+  }
+}
+
+// Auto enable button on form change
+document.addEventListener('input', () => {
+  const method = document.getElementById('payment-method').value;
+  document.getElementById('place-order-btn').disabled = !method;
+});
+</script>
+
+</body>
+</html>

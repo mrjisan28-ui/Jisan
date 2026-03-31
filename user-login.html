@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Login - XeewO</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .login-wrapper {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+    padding: 60px 50px;
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid rgba(255,255,255,0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .logo-section {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .logo h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #059669);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  
+  .logo-tagline {
+    color: #64748b;
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+  
+  .role-selector {
+    margin-bottom: 30px;
+  }
+  
+  .role-tabs {
+    display: flex;
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  
+  .role-tab {
+    flex: 1;
+    padding: 15px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 15px;
+    color: #64748b;
+  }
+  
+  .role-tab.active {
+    background: white;
+    color: #1e293b;
+    box-shadow: inset 0 -3px 0 #10b981;
+  }
+  
+  .login-form {
+    display: none;
+  }
+  
+  .login-form.active {
+    display: block;
+    animation: slideDown 0.4s ease;
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .form-group {
+    margin-bottom: 25px;
+    position: relative;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #374151;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    background: white;
+    font-family: inherit;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+    transform: translateY(-1px);
+  }
+  
+  .password-toggle {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #9ca3af;
+    font-size: 18px;
+    transition: color 0.3s ease;
+  }
+  
+  .password-toggle:hover {
+    color: #10b981;
+  }
+  
+  .login-button {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 10px 30px rgba(16,185,129,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .login-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+  
+  .login-button:hover::before {
+    left: 100%;
+  }
+  
+  .login-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(16,185,129,0.4);
+  }
+  
+  .login-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  
+  .status-message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+    font-size: 15px;
+    animation: slideDown 0.4s ease;
+  }
+  
+  .status-success {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+  
+  .status-error {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #dc2626;
+    border: 1px solid #ef4444;
+  }
+  
+  .switch-role {
+    margin-top: 25px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .switch-role button {
+    background: none;
+    border: none;
+    color: #6366f1;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  
+  @media (max-width: 480px) {
+    .login-wrapper {
+      margin: 10px;
+      padding: 40px 30px;
+    }
+    
+    .logo h1 {
+      font-size: 2.2rem;
+    }
+    
+    .role-tabs {
+      flex-direction: column;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    
+    <!-- Logo -->
+    <div class="logo-section">
+      <h1>XeewO</h1>
+      <div class="logo-tagline">Login to continue shopping</div>
+    </div>
+    
+    <!-- Admin Priority - No selector, admin default -->
+
+      <div style="margin-top:25px;text-align:center;">
+        <button type="button" onclick="checkSecretCode()" style="background:linear-gradient(135deg, #8b5cf6, #6366f1);color:white;border:none;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.3s ease;box-shadow:0 8px 25px rgba(139,92,246,0.3);"> Admin Access?</button>
+      </div>
+    </div>
+    
+
+
+    <!-- Admin Login Form -->
+    <form id="adminLoginForm" class="login-form">
+      <div class="form-group">
+        <label for="admin-username">Username *</label>
+        <input type="text" id="admin-username" placeholder="Admin username" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="admin-password">Password *</label>
+        <input type="password" id="admin-password" placeholder="Admin password" required>
+        <span class="password-toggle" onclick="toggleAdminPassword()">👁</span>
+      </div>
+      
+      <button type="submit" class="login-button">Login</button>
+    </form>
+
+    <div id="loginStatus" class="status-message"></div>
+
+  <script>
+  // Demo user data (production: server database)
+  // Secure user data - Hash-like storage (production: server-side)
+  const SECURE_USERS = {
+    // Phone → {hash: string, salt: string, name: string, sessionToken: string}
+    '01712345678': { hash: '$2b$12$KX8mJq7vL9pR3tS5uW7yOaBcDeFgHiJkLmNoPqRsTuVwXyZ1A2b4', salt: 's1u2s3', name: 'Demo User', sessionToken: '' },
+    '01987654321': { hash: '$2b$12$N4mPqR5sT7uW9xY1zA3bC5dEfGhIjKlMnOpQrStUvWxYzA2b4C6', salt: 's4u5s6', name: 'John Doe', sessionToken: '' }
+  };
+  
+  // Simple hash simulator (production: bcrypt/crypto)
+  function verifyUser(phone, password) {
+    const user = SECURE_USERS[phone];
+    if (!user) return null;
+    
+    // Simulate hash verification
+    const expectedHash = btoa(phone + password + user.salt).substring(0, 60);
+    return expectedHash === user.hash ? user : null;
+  }
+  
+  const ADMINS = {
+    'Jisan': { password: 'Jisan@123!', role: 'super' },
+    'Tahiat': { password: 'Tahiat@123!', role: 'orders' },
+    'Jisan': { password: 'Jisan1@23!', role: 'products' },
+    'admin4': { password: 'admin4@123!', role: 'support' }
+  };
+  
+  let currentForm = 'admin'; // Admin default
+  // Removed role switching - admin only
+  
+  // Password toggle functions
+  function toggleUserPassword() {
+    const field = document.getElementById('user-password');
+    field.type = field.type === 'password' ? 'text' : 'password';
+  }
+  
+  function toggleAdminPassword() {
+    const field = document.getElementById('admin-password');
+    field.type = field.type === 'password' ? 'text' : 'password';
+  }
+  
+  // Status messages
+  function showStatus(msg, isSuccess = false) {
+    const status = document.getElementById('loginStatus');
+    status.textContent = msg;
+    status.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+    status.style.display = 'block';
+    
+    setTimeout(() => status.style.display = 'none', 4000);
+  }
+  
+  // User login - preserved for navbar reference
+  
+  // Admin login
+  document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('admin-username').value.trim();
+    const password = document.getElementById('admin-password').value;
+    
+    if (ADMINS[username] && ADMINS[username].password === password) {
+      localStorage.setItem('adminLoggedIn', 'true');
+      localStorage.setItem('adminUsername', username);
+      localStorage.setItem('adminRole', ADMINS[username].role);
+      
+      showStatus('Admin access granted! Opening dashboard...', true);
+      setTimeout(() => window.location.href = 'admin-dashboard.html', 1500);
+    } else {
+      showStatus('Invalid admin credentials!');
+    }
+  });
+  
+  // Register modal (demo)
+  function showRegister() {
+    alert('Registration coming soon!\nFor demo use:\n01712345678/user123\n01987654321/customer456');
+  }
+  
+  // Secret Code Check
+  function checkSecretCode() {
+    const code = prompt(' ');
+    if (code === 'XeewO_ADMIN_2024!') {
+      localStorage.setItem('adminAccessCode', 'valid');
+      window.location.href = 'admin.html';
+    } else {
+      showStatus('❌ Invalid Admin Access Code!', false);
+    }
+  }
+
+  // Auto-redirect if already logged in
+  if (localStorage.getItem('userLoggedIn') === 'true') {
+    window.location.href = 'index.html';
+  }
+  if (localStorage.getItem('adminLoggedIn') === 'true') {
+    window.location.href = 'admin-dashboard.html';
+  }
+  
+  </script>
+</body>
+</html>

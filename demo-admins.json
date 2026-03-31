@@ -1,0 +1,16 @@
+[
+  {
+    "username": "superadmin",
+    "phone": "01XXXXXXXXX",
+    "password": "super123",
+    "role": "super",
+    "permissions": ["all"]
+  },
+  {
+    "username": "orderadmin", 
+    "phone": "01XXXXXXXXX",
+    "password": "order123",
+    "role": "order",
+    "permissions": ["orders", "customers", "dashboard"]
+  }
+]

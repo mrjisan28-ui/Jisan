@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Register - XeewO 🔥</title>
+
+<link rel="stylesheet" href="css/responsive-style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #10b981, #059669);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .register-wrapper {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+    padding: 60px 50px;
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid rgba(255,255,255,0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .logo-section {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .logo h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #059669);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  
+  .form-group {
+    margin-bottom: 25px;
+    position: relative;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #374151;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+  }
+  
+  .password-strength {
+    margin-top: 8px;
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  
+  .strength-bar {
+    height: 100%;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+  }
+  
+  .strength-weak { background: #ef4444; width: 33%; }
+  .strength-medium { background: #f59e0b; width: 66%; }
+  .strength-strong { background: #10b981; width: 100%; }
+  
+  .register-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.3);
+  }
+  
+  .register-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(16,185,129,0.4);
+  }
+  
+  .register-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  
+  .status-message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    display: none;
+    font-weight: 600;
+  }
+  
+  .status-success { background: #cfffff; color: #065f46; border: 1px solid #10b981; }
+  .status-error { background: #b5e5fc; color: #dc2626; border: 1px solid #ef4444; }
+  
+  .login-link {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+  }
+  
+  .login-link a {
+    color: #10b981;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  @media (max-width: 480px) {
+    .register-wrapper {
+      margin: 10px;
+      padding: 40px 30px;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="form-wrapper">
+    <div class="logo-section">
+<h1>XeewO Admin 🔥</h1>
+      <p style="color: #a78bfa; font-size: 1.1rem; font-weight: 600;">Register Super Admin</p>
+
+    </div>
+    
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="adminUsername">Admin Username *</label>
+        <input type="text" id="adminUsername" placeholder="adminusername" required>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="adminRole">Admin Role *</label>
+        <select id="adminRole" required style="width:100%;padding:16px 20px;border:2px solid #e5e7eb;border-radius:12px;font-size:16px;background:white;">
+          <option value="">Select Role</option>
+          <option value="super">Super Admin (Full Access)</option>
+          <option value="order">Order Manager</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input type="password" id="password" placeholder="Strong password" required>
+        <span class="password-toggle" onclick="togglePassword()">👁</span>
+        <div class="password-strength">
+          <div class="strength-bar" id="strengthBar"></div>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary" id="registerBtn">🚀 Register Admin</button>
+    </form>
+    
+    <div id="statusMessage" class="status-message"></div>
+    
+    <div class="login-link">
+     <a href="admin.html">  Already have account?Login here</a>
+    </div>
+  </div>
+
+  <script>
+  let passwordVisible = false;
+  function togglePassword() {
+    const pw = document.getElementById('password');
+    passwordVisible = !passwordVisible;
+    pw.type = passwordVisible ? 'text' : 'password';
+  }
+
+  // Update password strength
+  document.getElementById('password').addEventListener('input', function() {
+    const pass = this.value;
+    const bar = document.getElementById('strengthBar');
+    
+    let strength = 'weak';
+    if (pass.length >= 8 && /[A-Z]/.test(pass) && /[a-z]/.test(pass) && /\d/.test(pass)) {
+      strength = 'strong';
+    } else if (pass.length >= 6) {
+      strength = 'medium';
+    }
+    
+    bar.className = `strength-bar strength-${strength}`;
+  });
+  
+  // Register handler
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+const username = document.getElementById('adminUsername').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const role = document.getElementById('adminRole').value;
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('registerBtn');
+    
+    // Validation
+    if (!username || !phone || !role || !password) {
+      showStatus('Please fill all required fields!', false);
+      return;
+    }
+    
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) {
+      showStatus('Password must be strong: 8+ chars, upper, lower, number', false);
+      return;
+    }
+    
+    // Check if admin exists (username/phone unique)
+    let admins = JSON.parse(localStorage.getItem('admins') || '[]');
+    if (admins.find(a => a.username.toLowerCase() === username.toLowerCase() || a.phone === phone)) {
+      showStatus('Username or phone already registered!', false);
+      return;
+    }
+    
+    // Save admin
+    const newAdmin = {
+      username,
+      phone,
+      role,
+      password,
+      created: new Date().toLocaleString()
+    };
+    
+    admins.push(newAdmin);
+    localStorage.setItem('admins', JSON.stringify(admins));
+    
+    console.log('✅ New admin saved:', newAdmin);
+    
+    btn.disabled = true;
+    btn.innerHTML = '✅ Account Created!';
+    showStatus('Welcome! You can now login.', true);
+    
+    setTimeout(() => {
+      window.location.href = 'admin.html';
+    }, 2000);
+  });
+  
+  function showStatus(msg, isSuccess) {
+    const status = document.getElementById('statusMessage');
+    status.textContent = msg;
+    status.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+    status.style.display = 'block';
+    
+    setTimeout(() => status.style.display = 'none', 5000);
+  }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - XeewO</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #10b981, #059669);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .register-wrapper {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+    padding: 60px 50px;
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid rgba(255,255,255,0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .logo-section {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .logo h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #059669);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  
+  .form-group {
+    margin-bottom: 25px;
+    position: relative;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #374151;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+  }
+  
+  .password-strength {
+    margin-top: 8px;
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  
+  .strength-bar {
+    height: 100%;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+  }
+  
+  .strength-weak { background: #ef4444; width: 33%; }
+  .strength-medium { background: #f59e0b; width: 66%; }
+  .strength-strong { background: #10b981; width: 100%; }
+  
+  .register-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.3);
+  }
+  
+  .register-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(16,185,129,0.4);
+  }
+  
+  .register-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  
+  .status-message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    display: none;
+    font-weight: 600;
+  }
+  
+  .status-success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+  .status-error { background: #fee2e2; color: #dc2626; border: 1px solid #ef4444; }
+  
+  .login-link {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+  }
+  
+  .login-link a {
+    color: #10b981;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  @media (max-width: 480px) {
+    .register-wrapper {
+      margin: 10px;
+      padding: 40px 30px;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="register-wrapper">
+    <div class="logo-section">
+      <h1>XeewO</h1>
+      <p style="color: #64748b; font-size: 1.1rem;">Join our shopping community</p>
+    </div>
+    
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" placeholder="Your full name" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email (optional)</label>
+        <input type="email" id="email" placeholder="your@email.com">
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input type="password" id="password" placeholder="Strong password (8+ chars)" required minlength="8">
+        <div class="password-strength">
+          <div class="strength-bar" id="strengthBar"></div>
+        </div>
+      </div>
+      
+      <button type="submit" class="register-btn" id="registerBtn">✅ Create Account</button>
+    </form>
+    
+    <div id="statusMessage" class="status-message"></div>
+    
+    <div class="login-link">
+      Already have account? <a href="user-login.html">Login here</a>
+    </div>
+  </div>
+
+  <script>
+  // Update password strength
+  document.getElementById('password').addEventListener('input', function() {
+    const pass = this.value;
+    const bar = document.getElementById('strengthBar');
+    
+    let strength = 'weak';
+    if (pass.length >= 8 && /[A-Z]/.test(pass) && /[a-z]/.test(pass) && /\d/.test(pass)) {
+      strength = 'strong';
+    } else if (pass.length >= 6) {
+      strength = 'medium';
+    }
+    
+    bar.className = `strength-bar strength-${strength}`;
+  });
+  
+  // Register handler
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('fullName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('registerBtn');
+    
+    // Validation
+    if (!name || !phone || !password) {
+      showStatus('Please fill all required fields!', false);
+      return;
+    }
+    
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) {
+      showStatus('Password must be strong: 8+ chars, upper, lower, number', false);
+      return;
+    }
+    
+    // Check if phone exists
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    if (users.find(u => u.phone === phone)) {
+      showStatus('Phone number already registered!', false);
+      return;
+    }
+    
+    // Save user
+    const newUser = {
+      id: Date.now(),
+      name,
+      phone,
+      email: email || '',
+      password,
+      joined: new Date().toLocaleString(),
+      orders: 0
+    };
+    
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    
+    btn.disabled = true;
+    btn.innerHTML = '✅ Account Created!';
+    showStatus('Welcome! You can now login.', true);
+    
+    setTimeout(() => {
+      window.location.href = 'user-login.html';
+    }, 2000);
+  });
+  
+  function showStatus(msg, isSuccess) {
+    const status = document.getElementById('statusMessage');
+    status.textContent = msg;
+    status.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+    status.style.display = 'block';
+    
+    setTimeout(() => status.style.display = 'none', 5000);
+  }
+  </script>
+</body>
+</html>
+
